@@ -1,0 +1,30 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use linearfit;
+
+pub fn linearfit_verify_install() -> i64 {
+    let model = lf_fit([1, 2, 3, 4], [3, 5, 7, 9], 0.0);
+    if !(at(model, 2) == 2.0 && lf_predict(model, 5.0) == 11.0) { return 1; }
+    let ridge = lf_fit([1, 2, 3, 4], [3, 5, 7, 9], 5.0);
+    if !(at(ridge, 2) == 1.0 && lf_predict(ridge, 2.5) == 6.0) { return 2; }
+    let a = lf_update(lf_start(), 1.0, 3.0);
+    let b = lf_update(lf_start(), 3.0, 7.0);
+    if !(lf_predict(lf_finish(lf_merge(a, b), 0.0), 4.0) == 9.0) { return 3; }
+    if !(len(lf_fit([1, 1], [2, 3], 0.0)) == 0 && len(lf_fit([1], [2], 1.0)) == 0) { return 4; }
+    if !(lf_predict(lf_fit([1, 1], [3, 5], 1.0), 20.0) == 4.0) { return 5; }
+    if !(len(lf_fit([1], [], 0.0)) == 0 && len(lf_fit([1, 2], [2, 3], -1.0)) == 0) { return 6; }
+    let invalid = lf_predict([], 1.0);
+    if !(invalid != invalid) { return 7; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn linearfit_check_name(code: i64) -> str {
+    if code == 1 { return "at(model, 2) == 2.0 && lf_predict(model, 5.0) == 11.0"; }
+    if code == 2 { return "at(ridge, 2) == 1.0 && lf_predict(ridge, 2.5) == 6.0"; }
+    if code == 3 { return "lf_predict(lf_finish(lf_merge(a, b), 0.0), 4.0) == 9.0"; }
+    if code == 4 { return "len(lf_fit([1, 1], [2, 3], 0.0)) == 0 && len(lf_fit([1], [2], 1.0)) == 0"; }
+    if code == 5 { return "lf_predict(lf_fit([1, 1], [3, 5], 1.0), 20.0) == 4.0"; }
+    if code == 6 { return "len(lf_fit([1], [], 0.0)) == 0 && len(lf_fit([1, 2], [2, 3], -1.0)) == 0"; }
+    if code == 7 { return "invalid != invalid"; }
+    ""
+}
