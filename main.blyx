@@ -10,7 +10,7 @@ fn main() {
     if lf_pair_command(args) { return; }
     if args_len(args) == 0 { csv_fail("Usage: linearfit FILE [--ridge LAMBDA] [--predict X]"); }
     let path = args_at(args, 0);
-    if path == "--version" { println!("linearfit 0.2.0"); return; }
+    if path == "--version" { println!("linearfit 0.2.2"); return; }
     if path == "--help" {
         println!("linearfit FILE [--ridge LAMBDA] [--predict X]");
         println!("pair-fit FACTORS EPOCHS RATE [COEFFICIENTS] | pair-predict FACTORS COEFFICIENTS LEFT_CSV RIGHT_CSV | pair-weight FACTORS COEFFICIENTS I J");

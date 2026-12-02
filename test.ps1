@@ -3,7 +3,8 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $exe = (Resolve-Path $Executable).Path
 $inputFile = Join-Path $PSScriptRoot 'fixtures/line.csv'
-if ((& $exe --version) -ne 'linearfit 0.2.0') { throw 'Version mismatch' }
+if ((Get-Content -Raw (Join-Path $PSScriptRoot 'Blyx.toml')) -notmatch '(?m)^version\s*=\s*"([^"]+)"\s*$') { throw 'Manifest version missing' }
+if ((& $exe --version) -ne "linearfit $($Matches[1])") { throw 'Version mismatch' }
 $out = & $exe $inputFile --predict 5
 if ($LASTEXITCODE -ne 0) { throw 'Fit failed' }
 $fit = $out | ConvertFrom-Json
