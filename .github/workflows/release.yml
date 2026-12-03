@@ -25,6 +25,13 @@ jobs:
       - name: Verify the released command and its error handling
         shell: pwsh
         run: ./test.ps1 ./${{ matrix.file }}
+      - name: Check batch records and the native command
+        shell: bash
+        run: |
+          blyxc native-run batch_tests.blyx
+          expected=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
+          test "$(./${{ matrix.file }} --version | tr -d '\r')" = "linearfit $expected"
+          diff -u <(blyxc native-run batch_cli.blyx -- batch_sample.tsv | tr -d '\r') <(./${{ matrix.file }} batch batch_sample.tsv | tr -d '\r')
       - name: Package executable and examples
         shell: bash
         env:
@@ -37,51 +44,32 @@ jobs:
           blyxc build pair_study.blyx -o "$study"
           "./$study" dense 6
           if [[ "$PLATFORM" == windows-x64 ]]; then
-            7z a "dist/linearfit-$PLATFORM.zip" "$BINARY" "$study" fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
+            7z a "dist/linearfit-$PLATFORM.zip" "$BINARY" "$study" batch_sample.tsv batch_example.expected.txt fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
           else
-            tar -czf "dist/linearfit-$PLATFORM.tar.gz" "$BINARY" "$study" fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
+            tar -czf "dist/linearfit-$PLATFORM.tar.gz" "$BINARY" "$study" batch_sample.tsv batch_example.expected.txt fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: linearfit-${{ matrix.platform }}
           path: dist/*
-  editor:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Package the editor and source starter
-        shell: bash
-        run: |
-          set -eu
-          version=$(jq -r .version editor/package.json)
-          mkdir -p dist
-          (cd editor && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out "../dist/blyx-linearfit-$version.vsix")
-          (cd editor/starter && zip -qr "../../dist/blyx-linearfit-starter-$version.zip" .)
-          unzip -t "dist/blyx-linearfit-$version.vsix"
-          unzip -p "dist/blyx-linearfit-$version.vsix" extension/logo.png | cmp - editor/logo.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blyx-linearfit-editor
-          path: dist/*
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
-    needs: [test, editor]
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - run: cd dist && sha256sum *.tar.gz *.zip *.vsix > SHA256SUMS
+      - run: cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           body: |
-            Train bilinear regression on paired feature vectors and inspect individual matrix coefficients. Includes the native CLI, scale study, source starter and editor.
+            The native command now accepts `linearfit batch batch_sample.tsv`. Every input row produces its physical line number, status and domain result. Rejected rows leave later input available for processing. The Windows x64, Linux x64 and macOS ARM64 packages include a working example.
+
+            Train bilinear regression on paired feature vectors and inspect individual matrix coefficients. Includes the native CLI, scale study and Blyx source.
 
             [Release guide](https://github.com/Rahulchaube1/blyx-linearfit/blob/v0.2.0/SCALE.md) · [Measurements](https://www.blyx-lang.space/articles/training-in-factors)

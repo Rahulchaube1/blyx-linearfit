@@ -1,0 +1,7 @@
+use batch;
+
+fn main() {
+    println!(linearfit_batch_header());
+    println!(linearfit_batch_record("1,2,3,4\t3,5,7,9\t0"));
+    println!(linearfit_batch_record("1,2,3,4\t3,5,7,9\t5"));
+}
