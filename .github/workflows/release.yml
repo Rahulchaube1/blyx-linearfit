@@ -28,10 +28,12 @@ jobs:
       - name: Check batch records and the native command
         shell: bash
         run: |
+          blyxc native-run window_tests.blyx
           blyxc native-run batch_tests.blyx
           expected=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
           test "$(./${{ matrix.file }} --version | tr -d '\r')" = "linearfit $expected"
           diff -u <(blyxc native-run batch_cli.blyx -- batch_sample.tsv | tr -d '\r') <(./${{ matrix.file }} batch batch_sample.tsv | tr -d '\r')
+          diff -u <(./${{ matrix.file }} batch batch_sample.tsv | tr -d '\r') <(./${{ matrix.file }} batch window_sample.tsv | tr -d '\r')
       - name: Package executable and examples
         shell: bash
         env:
@@ -44,9 +46,9 @@ jobs:
           blyxc build pair_study.blyx -o "$study"
           "./$study" dense 6
           if [[ "$PLATFORM" == windows-x64 ]]; then
-            7z a "dist/linearfit-$PLATFORM.zip" "$BINARY" "$study" batch_sample.tsv batch_example.expected.txt fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
+            7z a "dist/linearfit-$PLATFORM.zip" "$BINARY" "$study" batch_sample.tsv batch_example.expected.txt window_sample.tsv window_example.expected.txt fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
           else
-            tar -czf "dist/linearfit-$PLATFORM.tar.gz" "$BINARY" "$study" batch_sample.tsv batch_example.expected.txt fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
+            tar -czf "dist/linearfit-$PLATFORM.tar.gz" "$BINARY" "$study" batch_sample.tsv batch_example.expected.txt window_sample.tsv window_example.expected.txt fixtures assets *.blyx Blyx.toml vendor README.md SCALE.md LICENSE-MIT LICENSE-APACHE
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -68,7 +70,7 @@ jobs:
         with:
           files: dist/*
           body: |
-            The native command now accepts `linearfit batch batch_sample.tsv`. Every input row produces its physical line number, status and domain result. Rejected rows leave later input available for processing. The Windows x64, Linux x64 and macOS ARM64 packages include a working example.
+            The LinearFit batch command now reads wider TSV exports with named columns in any order. Missing or duplicate required fields reject the header, and row-level diagnostics retain their physical line numbers. The three native downloads include a reordered working example.
 
             Train bilinear regression on paired feature vectors and inspect individual matrix coefficients. Includes the native CLI, scale study and Blyx source.
 

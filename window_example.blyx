@@ -1,0 +1,11 @@
+use std::cli;
+use std::text;
+use window;
+use batch;
+
+fn main() {
+    let binding = linearfit_bind_columns("trace_id\tpenalty\ty\tx");
+    let result = linearfit_bound_record(binding, "request-42\t0\t3,5,7,9\t1,2,3,4");
+    println!("Bound result");
+    println!(result);
+}
