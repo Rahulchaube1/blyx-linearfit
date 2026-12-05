@@ -15,7 +15,7 @@ fn main() {
     if lf_pair_command(args) { return; }
     if args_len(args) == 0 { csv_fail("Usage: linearfit FILE [--ridge LAMBDA] [--predict X]"); }
     let path = args_at(args, 0);
-    if path == "--version" { println!("linearfit 0.4.0"); return; }
+    if path == "--version" { println!("linearfit 0.4.1"); return; }
     if path == "--help" {
         println!("linearfit batch FILE.tsv");
         println!("linearfit FILE [--ridge LAMBDA] [--predict X]");

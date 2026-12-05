@@ -70,7 +70,7 @@ jobs:
         with:
           files: dist/*
           body: |
-            The LinearFit batch command now reads wider TSV exports with named columns in any order. Missing or duplicate required fields reject the header, and row-level diagnostics retain their physical line numbers. The three native downloads include a reordered working example.
+            The TSV reader now accepts a UTF-8 byte order mark at the start of the header, including spreadsheet exports with reordered columns. Column names and row data retain their original contents.
 
             Train bilinear regression on paired feature vectors and inspect individual matrix coefficients. Includes the native CLI, scale study and Blyx source.
 
